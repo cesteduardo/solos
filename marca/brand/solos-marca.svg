@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="16 16 96 96">
+  <defs>
+    <radialGradient id="disco" cx=".38" cy=".3" r=".85">
+      <stop offset="0" stop-color="#ffb08a"/><stop offset=".45" stop-color="#ff5a3c"/><stop offset="1" stop-color="#c8281f"/>
+    </radialGradient>
+  </defs>
+  <path d="M64 26a38 38 0 0 0-37 46.5h74A38 38 0 0 0 64 26z" fill="url(#disco)"/>
+  <rect x="22" y="82" width="84" height="9" rx="4.5" fill="#f3f3f5"/>
+</svg>

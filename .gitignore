@@ -1,0 +1,7 @@
+*.iso
+*.packages
+*.squashfs
+_iso/
+_obra/
+out/
+chave

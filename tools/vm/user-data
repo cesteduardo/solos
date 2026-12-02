@@ -1,0 +1,7 @@
+#cloud-config
+disable_root: false
+users:
+  - name: root
+    ssh_authorized_keys:
+      - ssh-ed25519 COLE_AQUI_A_SUA_CHAVE_PUBLICA
+growpart: {mode: auto, devices: ['/']}

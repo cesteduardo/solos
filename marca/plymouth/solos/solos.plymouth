@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=solOS
+Description=A abertura de vidro de grbrands.com.br, com o lema Innovate Always.
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/solos
+ScriptFile=/usr/share/plymouth/themes/solos/solos.script

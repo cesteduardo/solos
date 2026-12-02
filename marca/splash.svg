@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+  <!-- solOS: fundo do menu de boot. Preto, como a abertura, com a marca
+       pequena no alto; o menu do syslinux e do GRUB entra embaixo. -->
+  <rect width="640" height="480" fill="#000"/>
+  <svg x="296" y="54" width="48" height="48" viewBox="22.5 22 84 84">
+    <g transform="translate(25.30,24.00)"><g transform="scale(1.00125) translate(-16.0,-8.2)">
+      <defs>
+        <clipPath id="ft"><rect x="-60" y="-60" width="220" height="107"/></clipPath>
+        <clipPath id="fb"><rect x="-60" y="53" width="220" height="160"/></clipPath>
+      </defs>
+      <g fill="#fff" transform="rotate(-22 50 50)">
+        <g clip-path="url(#ft)"><circle cx="50" cy="50" r="38" transform="translate(10,0)"/></g>
+        <g clip-path="url(#fb)"><circle cx="50" cy="50" r="38"/></g>
+      </g>
+    </g></g>
+  </svg>
+</svg>

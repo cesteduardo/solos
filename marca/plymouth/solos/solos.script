@@ -1,0 +1,149 @@
+# solOS: abertura do boot. A mesma abertura de vidro de grbrands.com.br:
+# o azulejo de vidro com a marca, o vidro que se dissolve, e o lema
+# "Innovate Always." embaixo. Os quadros (q00..q88.png) foram tirados da
+# animação do próprio site; aqui eles tocam no tempo original e cada um se
+# funde no seguinte, a 50 quadros por segundo. O último fica até a tela de
+# entrada abrir.
+
+Window.SetBackgroundTopColor(0, 0, 0);
+Window.SetBackgroundBottomColor(0, 0, 0);
+
+N = 89;
+tempo[0] = 0.0;
+tempo[1] = 0.067;
+tempo[2] = 0.1;
+tempo[3] = 0.133;
+tempo[4] = 0.167;
+tempo[5] = 0.2;
+tempo[6] = 0.267;
+tempo[7] = 0.3;
+tempo[8] = 0.333;
+tempo[9] = 0.367;
+tempo[10] = 0.4;
+tempo[11] = 0.467;
+tempo[12] = 0.5;
+tempo[13] = 0.533;
+tempo[14] = 0.567;
+tempo[15] = 0.6;
+tempo[16] = 0.667;
+tempo[17] = 0.7;
+tempo[18] = 0.733;
+tempo[19] = 0.767;
+tempo[20] = 0.8;
+tempo[21] = 0.867;
+tempo[22] = 0.9;
+tempo[23] = 0.933;
+tempo[24] = 0.967;
+tempo[25] = 1.0;
+tempo[26] = 1.067;
+tempo[27] = 1.1;
+tempo[28] = 1.133;
+tempo[29] = 1.167;
+tempo[30] = 1.2;
+tempo[31] = 1.267;
+tempo[32] = 1.3;
+tempo[33] = 1.333;
+tempo[34] = 1.367;
+tempo[35] = 1.4;
+tempo[36] = 1.467;
+tempo[37] = 1.5;
+tempo[38] = 1.533;
+tempo[39] = 1.567;
+tempo[40] = 1.6;
+tempo[41] = 1.667;
+tempo[42] = 1.7;
+tempo[43] = 1.733;
+tempo[44] = 1.767;
+tempo[45] = 1.8;
+tempo[46] = 1.867;
+tempo[47] = 1.9;
+tempo[48] = 1.933;
+tempo[49] = 1.967;
+tempo[50] = 2.0;
+tempo[51] = 2.067;
+tempo[52] = 2.1;
+tempo[53] = 2.133;
+tempo[54] = 2.167;
+tempo[55] = 2.2;
+tempo[56] = 2.267;
+tempo[57] = 2.3;
+tempo[58] = 2.333;
+tempo[59] = 2.367;
+tempo[60] = 2.4;
+tempo[61] = 2.467;
+tempo[62] = 2.5;
+tempo[63] = 2.533;
+tempo[64] = 2.567;
+tempo[65] = 2.6;
+tempo[66] = 2.667;
+tempo[67] = 2.7;
+tempo[68] = 2.733;
+tempo[69] = 2.767;
+tempo[70] = 2.8;
+tempo[71] = 2.867;
+tempo[72] = 2.9;
+tempo[73] = 2.933;
+tempo[74] = 2.967;
+tempo[75] = 3.0;
+tempo[76] = 3.067;
+tempo[77] = 3.1;
+tempo[78] = 3.133;
+tempo[79] = 3.167;
+tempo[80] = 3.2;
+tempo[81] = 3.267;
+tempo[82] = 3.3;
+tempo[83] = 3.333;
+tempo[84] = 3.367;
+tempo[85] = 3.4;
+tempo[86] = 3.467;
+tempo[87] = 3.5;
+tempo[88] = 3.533;
+
+for (i = 0; i < N; i = i + 1) {
+  if (i < 10) nome = "q0" + i + ".png";
+  else nome = "q" + i + ".png";
+  quadro[i] = Image(nome);
+}
+
+cx = Window.GetX() + Window.GetWidth() / 2 - quadro[0].GetWidth() / 2;
+cy = Window.GetY() + Window.GetHeight() / 2 - quadro[0].GetHeight() / 2;
+
+atual = Sprite(quadro[0]);
+atual.SetPosition(cx, cy, 1);
+seguinte = Sprite(quadro[0]);
+seguinte.SetPosition(cx, cy, 2);
+seguinte.SetOpacity(0);
+
+t = 0;
+k = 0;
+fun anda() {
+  t = t + 0.02;
+  while (k < N - 1 && t >= tempo[k + 1]) k = k + 1;
+  atual.SetImage(quadro[k]);
+  if (k < N - 1) {
+    seguinte.SetImage(quadro[k + 1]);
+    seguinte.SetOpacity((t - tempo[k]) / (tempo[k + 1] - tempo[k]));
+  } else {
+    seguinte.SetOpacity(0);
+  }
+}
+Plymouth.SetRefreshFunction(anda);
+
+# disco criptografado: um campo discreto embaixo da abertura
+fun pede_senha(prompt, bullets) {
+  aviso.image = Image.Text(prompt, 1, 1, 1, 0.8, "Sans 11");
+  aviso.sprite = Sprite(aviso.image);
+  aviso.sprite.SetPosition(Window.GetWidth() / 2 - aviso.image.GetWidth() / 2, cy + quadro[0].GetHeight() + 24, 3);
+  pontos = "";
+  for (i = 0; i < bullets; i = i + 1) pontos = pontos + "●";
+  campo.image = Image.Text(pontos, 1, 1, 1, 1, "Sans 14");
+  campo.sprite = Sprite(campo.image);
+  campo.sprite.SetPosition(Window.GetWidth() / 2 - campo.image.GetWidth() / 2, cy + quadro[0].GetHeight() + 52, 3);
+}
+Plymouth.SetDisplayPasswordFunction(pede_senha);
+
+fun normal() {
+  aviso.sprite.SetOpacity(0);
+  campo.sprite.SetOpacity(0);
+}
+Plymouth.SetDisplayNormalFunction(normal);
