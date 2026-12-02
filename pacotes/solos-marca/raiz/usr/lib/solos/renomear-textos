@@ -1,0 +1,159 @@
+#!/usr/bin/python3
+"""Troca o nome "Cutefish" por "solOS" nos textos que aparecem na tela.
+
+Roda na instalação do solos-marca e toda vez que um pacote do Cutefish
+trocar um dos arquivos abaixo (gatilhos do dpkg). É idempotente.
+
+- Português: reescreve os catálogos pt_BR dos domínios cutefish-*.
+- Inglês: o Cutefish não tem catálogo em inglês (o texto original é o
+  inglês). Este script cria /usr/share/locale/en/LC_MESSAGES/<domínio>.mo
+  só com as frases que levam o nome, já trocado.
+- Atalhos .desktop: o nome do instalador e o da sessão.
+
+Só o nome do sistema muda. Nomes de pacotes, comandos e caminhos (sempre em
+minúsculas, como cutefish-terminal) ficam como estão.
+"""
+import glob
+import os
+import re
+import struct
+import sys
+
+# SOLOS_RAIZ deixa testar contra uma cópia do sistema (a ISO aberta).
+RAIZ = os.environ.get("SOLOS_RAIZ", "")
+LOCALE = RAIZ + "/usr/share/locale"
+ATALHOS = [
+    RAIZ + "/usr/share/applications/cutefish-installer.desktop",
+    RAIZ + "/usr/share/wayland-sessions/cutefish-wayland.desktop",
+]
+# "CutefishOS" e "Cutefish OS" antes de "Cutefish", e nunca dentro de um
+# nome em minúsculas (cutefish-dm).
+NOME = re.compile(r"Cutefish ?OS|Cutefish")
+
+
+def trocar(texto):
+    return NOME.sub("solOS", texto)
+
+
+# Em português a solOS é feminina e o Cutefish, masculino: o artigo e as
+# contrações mudam junto com o nome ("Bem-vindo ao Cutefish" vira
+# "Bem-vindo à solOS"; "instale-o" vira "instale-a").
+ARTIGOS_PT = [
+    (re.compile(r"\bO (Cutefish ?OS|Cutefish)\b"), "A solOS"),
+    (re.compile(r"\bo (Cutefish ?OS|Cutefish)\b"), "a solOS"),
+    (re.compile(r"\bao (Cutefish ?OS|Cutefish)\b"), "à solOS"),
+    (re.compile(r"\bdo (Cutefish ?OS|Cutefish)\b"), "da solOS"),
+    (re.compile(r"\bno (Cutefish ?OS|Cutefish)\b"), "na solOS"),
+    (re.compile(r"\bpelo (Cutefish ?OS|Cutefish)\b"), "pela solOS"),
+]
+
+
+def trocar_pt(texto):
+    if not NOME.search(texto):
+        return texto
+    for regra, novo in ARTIGOS_PT:
+        texto = regra.sub(novo, texto)
+    texto = re.sub(r"-o\b", "-a", texto)
+    # "a solOS está instalado" -> "instalada": o particípio logo depois.
+    texto = re.sub(r"(\b[Aa] solOS (?:\w+ ){1,2}?)(\w+[ai]d)o\b", r"\1\2a", texto)
+    return trocar(texto)
+
+
+def ler_mo(caminho):
+    with open(caminho, "rb") as f:
+        dados = f.read()
+    magia = struct.unpack("<I", dados[:4])[0]
+    ordem = "<" if magia == 0x950412DE else ">"
+    _, n, ini_orig, ini_trad = struct.unpack(ordem + "4I", dados[4:20])
+    pares = []
+    for i in range(n):
+        tam_o, pos_o = struct.unpack(ordem + "2I", dados[ini_orig + 8 * i:ini_orig + 8 * i + 8])
+        tam_t, pos_t = struct.unpack(ordem + "2I", dados[ini_trad + 8 * i:ini_trad + 8 * i + 8])
+        pares.append((dados[pos_o:pos_o + tam_o], dados[pos_t:pos_t + tam_t]))
+    return pares
+
+
+def gravar_mo(caminho, pares):
+    """Grava um .mo (formato do GNU gettext, sem tabela de hash)."""
+    pares = sorted(pares, key=lambda p: p[0])
+    n = len(pares)
+    ini_orig = 28
+    ini_trad = ini_orig + 8 * n
+    pos = ini_trad + 8 * n
+    tabela_o, tabela_t, corpo = [], [], b""
+    for orig, _ in pares:
+        tabela_o.append((len(orig), pos + len(corpo)))
+        corpo += orig + b"\0"
+    for _, trad in pares:
+        tabela_t.append((len(trad), pos + len(corpo)))
+        corpo += trad + b"\0"
+    saida = struct.pack("<7I", 0x950412DE, 0, n, ini_orig, ini_trad, 0, 0)
+    for t in tabela_o + tabela_t:
+        saida += struct.pack("<2I", *t)
+    saida += corpo
+    temp = caminho + ".solos-novo"
+    with open(temp, "wb") as f:
+        f.write(saida)
+    os.chmod(temp, 0o644)
+    os.replace(temp, caminho)
+
+
+CABECALHO_EN = (
+    "Content-Type: text/plain; charset=UTF-8\n"
+    "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+    "Language: en\n"
+).encode()
+
+
+def catalogos():
+    for caminho in sorted(glob.glob(f"{LOCALE}/pt_BR/LC_MESSAGES/cutefish-*.mo")):
+        yield os.path.basename(caminho)[:-3], caminho
+
+
+def renomear_catalogos():
+    for dominio, pt in catalogos():
+        pares = ler_mo(pt)
+        # Português: só o texto traduzido muda.
+        novos = [(o, trocar_pt(t.decode()).encode()) for o, t in pares]
+        if novos != pares:
+            gravar_mo(pt, novos)
+        # Inglês: as frases originais que levam o nome.
+        en = [(o, trocar(o.decode()).encode()) for o, _ in pares if o and NOME.search(o.decode())]
+        destino = f"{LOCALE}/en/LC_MESSAGES/{dominio}.mo"
+        if en:
+            os.makedirs(os.path.dirname(destino), exist_ok=True)
+            gravar_mo(destino, [(b"", CABECALHO_EN)] + en)
+        elif os.path.exists(destino):
+            os.remove(destino)
+
+
+def renomear_atalhos():
+    chave = re.compile(r"^(Name|GenericName|Comment)(\[[^\]]+\])?=")
+    for caminho in ATALHOS:
+        if not os.path.exists(caminho):
+            continue
+        with open(caminho, encoding="utf-8") as f:
+            linhas = f.readlines()
+        novas = []
+        for l in linhas:
+            achou = chave.match(l)
+            if not achou:
+                novas.append(l)
+            elif (achou.group(2) or "").startswith("[pt"):
+                novas.append(trocar_pt(l))
+            else:
+                novas.append(trocar(l))
+        if novas != linhas:
+            with open(caminho + ".solos-novo", "w", encoding="utf-8") as f:
+                f.writelines(novas)
+            os.chmod(caminho + ".solos-novo", 0o644)
+            os.replace(caminho + ".solos-novo", caminho)
+
+
+def main():
+    renomear_catalogos()
+    renomear_atalhos()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

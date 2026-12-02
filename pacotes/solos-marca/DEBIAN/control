@@ -1,0 +1,10 @@
+Package: solos-marca
+Version: @VERSAO@
+Architecture: all
+Maintainer: Eduardo <eduardo@solos.local>
+Depends: python3, cutefish-desktop
+Section: misc
+Priority: optional
+Description: a marca da solOS sobre a CutefishOS
+ Troca o nome, o logo, o papel de parede padrão e a abertura do boot do
+ Cutefish pelos da solOS, e deixa o vermelho como cor de destaque.

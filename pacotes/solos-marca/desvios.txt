@@ -1,0 +1,8 @@
+# Arquivos do Cutefish (ou do Debian) que o solos-marca troca pelos seus.
+# Um caminho por linha. O original fica ao lado, com o sufixo .cutefish.
+# A origem de cada um no pacote está em pacotes/construir.sh.
+/usr/lib/os-release
+/usr/share/backgrounds/cutefishos/default.jpg
+/usr/share/cutefish-installer/logo.svg
+/usr/share/cutefish-settings/images/logo.svg
+/usr/share/plymouth/themes/cutefish-logo/logo.png

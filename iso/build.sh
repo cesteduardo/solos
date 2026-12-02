@@ -8,6 +8,9 @@ fi
 
 cd "$(dirname "$0")"
 
+# O pacote da marca, montado a cada construção (vai para config/packages.chroot).
+../pacotes/construir.sh
+
 ARCH="$(dpkg --print-architecture)"
 # A BIOS-bootable hybrid image exists only for amd64; arm64 boots UEFI alone.
 if [[ "$ARCH" == amd64 ]]; then
@@ -31,7 +34,8 @@ lb config \
     --archive-areas "main contrib non-free-firmware" \
     --apt-recommends false \
     --debootstrap-options "--include=ca-certificates" \
-    --bootappend-live "boot=live components quiet loglevel=3 splash plymouth.force-scale=1 username=cutefish hostname=cutefish nouveau.atomic=1"
+    --iso-application solOS --iso-publisher solOS --iso-volume solOS \
+    --bootappend-live "boot=live components quiet loglevel=3 splash plymouth.force-scale=1 username=solos hostname=solos nouveau.atomic=1"
 
 lb build
 
@@ -40,7 +44,7 @@ if [[ ! -f "$ISO" ]]; then
     exit 1
 fi
 
-NAME="${1:-cutefish-debian-13-$ARCH}"
+NAME="${1:-solos-$(date +%Y%m%d)-$ARCH}"
 mv "$ISO" "$NAME.iso"
 if [[ -f "live-image-$ARCH.packages" ]]; then
     mv "live-image-$ARCH.packages" "$NAME.packages"

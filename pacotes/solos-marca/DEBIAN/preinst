@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+# Desvia os originais antes de os nossos serem desempacotados.
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
+  while read -r caminho; do
+    case "$caminho" in ''|'#'*) continue ;; esac
+    dpkg-divert --package solos-marca --add --rename --divert "$caminho.cutefish" "$caminho" >/dev/null
+  done <<LISTA
+@DESVIOS@
+LISTA
+fi

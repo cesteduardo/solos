@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+# Na instalação e toda vez que um pacote do Cutefish trocar um catálogo de
+# tradução ou um atalho com o nome (gatilhos em DEBIAN/triggers), o nome
+# "Cutefish" vira "solOS" nos textos.
+case "$1" in
+  configure|triggered)
+    python3 /usr/lib/solos/renomear-textos || echo "solos-marca: não consegui renomear os textos" >&2
+    ;;
+esac
