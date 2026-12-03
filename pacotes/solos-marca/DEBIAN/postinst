@@ -5,6 +5,14 @@ set -e
 # "Cutefish" vira "solOS" nos textos.
 case "$1" in
   configure|triggered)
+    # O live-build copia o os-release do Debian para /etc/os-release como
+    # arquivo solto (com IMAGE_ID e BUILD_ID), antes deste pacote existir.
+    # Reescreve com o nosso, mantendo esse carimbo da imagem.
+    if [ -f /etc/os-release ] && [ ! -L /etc/os-release ] && ! grep -q '^NAME="solOS"' /etc/os-release; then
+      { cat /usr/lib/os-release; grep -E '^(IMAGE_ID|BUILD_ID|IMAGE_VERSION)=' /etc/os-release || true; } > /etc/os-release.solos-novo
+      chmod 644 /etc/os-release.solos-novo
+      mv /etc/os-release.solos-novo /etc/os-release
+    fi
     python3 /usr/lib/solos/renomear-textos || echo "solos-marca: não consegui renomear os textos" >&2
     ;;
 esac

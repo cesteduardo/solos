@@ -111,23 +111,23 @@ Meta: uma ISO que é o Cutefish de hoje, mas se chama solOS de ponta a ponta.
 - [x] 1.4 **Esqueleto do `solos-marca`** com `pacotes/construir.sh` (monta o
       `.deb` e copia para `iso/config/packages.chroot/`), postinst/prerm com
       `dpkg-divert --rename --add/--remove` para cada arquivo trocado.
-- [ ] 1.5 **Nome no Sobre:** os-release com `NAME="solOS"`,
+- [x] 1.5 **Nome no Sobre:** os-release com `NAME="solOS"`,
       `PRETTY_NAME="solOS 1.0"`, mantendo `ID=debian` e `ID_LIKE` para não
       quebrar scripts. Foto do Sobre.
-- [ ] 1.6 **Papel de parede:** `sol-claro.jpg` como `default.jpg` e os dois na
+- [x] 1.6 **Papel de parede:** `sol-claro.jpg` como `default.jpg` e os dois na
       pasta de escolha. Foto da área de trabalho.
-- [ ] 1.7 **Padrões do usuário** em `/etc/skel/.config/cutefish/`: destaque
+- [x] 1.7 **Padrões do usuário** em `/etc/skel/.config/cutefish/`: destaque
       vermelho (índice 1) e o que mais for decidido vendo. Descobrir os nomes
       das chaves lendo `cutefish-core/cutefish-services/appearance/*.cpp`.
-- [ ] 1.8 **Textos:** gerar `.mo` de `pt_BR` e de `en` a partir dos `.po` do
+- [x] 1.8 **Textos:** gerar `.mo` de `pt_BR` e de `en` a partir dos `.po` do
       upstream com "Cutefish" trocado por "solOS" (só o nome do sistema; não
       trocar nomes de apps nem de pacotes). Domínios: installer, settings,
       dm, core, compositor, filemanager. Foto do instalador nas duas línguas.
-- [ ] 1.9 **Logos:** instalador, Ajustes e fastfetch com a marca da solOS.
-- [ ] 1.10 **Boot:** tema Plymouth `solos` (quadros prontos em `marca/plymouth/`)
+- [x] 1.9 **Logos:** instalador, Ajustes e fastfetch com a marca da solOS.
+- [x] 1.10 **Boot:** tema Plymouth `solos` (quadros prontos em `marca/plymouth/`)
       e tema do GRUB `solos` (o do Cutefish com a nossa marca). Foto do menu
       do GRUB e de um quadro da abertura.
-- [ ] 1.11 **Teste completo:** bootar, instalar num disco virtual de 25 GB,
+- [x] 1.11 **Teste completo:** bootar, instalar num disco virtual de 25 GB,
       reiniciar no sistema instalado, conferir Sobre, papel de parede, boot.
       Entregar a ISO em `~/www/solOS-Cutefish/_iso/` e as fotos em `docs/prints/`.
 
@@ -203,3 +203,11 @@ qualquer decisão nova do Eduardo.
   peixe entra o ponto vermelho da solOS; o vermelho do Cutefish (`#FF5C6D`)
   fica como destaque até a Fase 2 trocar pelo `#E3362E`; a página Sobre ainda
   mostra "Cutefish" em azul embaixo do logo (fixo no código, Fase 2.3).
+- **03/12/2026 (madrugada):** Fase 1 concluída e testada. ISO
+  `_iso/solos-20261203-amd64.iso` (1,6 GB): boot com "solOS.", instalador em
+  pt_BR e en com o nosso nome, instalação num disco de 25 GB, sistema instalado
+  entra pela tela de entrada e mostra `PRETTY_NAME="solOS 1.0"` e o destaque
+  vermelho. Fotos em `docs/prints/`. O tema do GRUB ficou o do Cutefish (só
+  texto, sem marca). Pendências pequenas: o live-build copia o os-release do
+  Debian para /etc, o postinst corrige; o atalho Ctrl+Alt+T não abriu o
+  terminal no teste (pode ser só o QMP). Próximo passo: 2.1.

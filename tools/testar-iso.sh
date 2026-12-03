@@ -3,6 +3,7 @@
 #   tools/testar-iso.sh _iso/solos-AAAAMMDD-amd64.iso [disco.qcow2]   liga
 #   tools/testar-iso.sh foto docs/prints/x.png                         foto da tela
 #   tools/testar-iso.sh clique X Y | texto "abc" | tecla ret            (ver tools/vm/vmctl.py)
+#   tools/testar-iso.sh disco disco.qcow2                             liga só o disco (sistema instalado)
 #   tools/testar-iso.sh parar
 # Com um disco, ele é criado (25 GB) se não existir: serve para testar o instalador.
 set -euo pipefail
@@ -18,8 +19,11 @@ case "${1:-}" in
 esac
 
 ISO=$1; DISCO=${2:-}
+MIDIA=(-drive "file=$ISO,media=cdrom,readonly=on")
+if [ "$ISO" = disco ]; then MIDIA=(); fi
 [ -f "$PID" ] && kill "$(cat "$PID")" 2>/dev/null || true
-cp /usr/share/edk2/x64/OVMF_VARS.4m.fd "$VARS"
+# As variáveis EFI ficam entre ligações (a entrada de boot que o instalador grava).
+[ "$ISO" = disco ] && [ -f "$VARS" ] || cp /usr/share/edk2/x64/OVMF_VARS.4m.fd "$VARS"
 EXTRA=()
 if [ -n "$DISCO" ]; then
   [ -f "$DISCO" ] || qemu-img create -f qcow2 "$DISCO" 25G >/dev/null
@@ -28,7 +32,7 @@ fi
 qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4G -display none -daemonize -pidfile "$PID" \
   -machine q35 \
   -drive "if=pflash,format=raw,readonly=on,file=$OVMF" -drive "if=pflash,format=raw,file=$VARS" \
-  -drive "file=$ISO,media=cdrom,readonly=on" "${EXTRA[@]}" \
+  "${MIDIA[@]}" "${EXTRA[@]}" \
   -device virtio-vga -device qemu-xhci -device usb-tablet \
   -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
   -audiodev none,id=a0 -device intel-hda -device hda-duplex,audiodev=a0 \
