@@ -98,17 +98,17 @@ Onde cada coisa mora no sistema e por que: `docs/pesquisa-cutefish.md`.
 
 Meta: uma ISO que é o Cutefish de hoje, mas se chama solOS de ponta a ponta.
 
-- [ ] 1.1 **Construir a receita oficial como está** na VM (`iso/build.sh`) e
+- [x] 1.1 **Construir a receita oficial como está** na VM (`iso/build.sh`) e
       bootar no QEMU sem tela, com foto da área de trabalho. Prova de que a
       cadeia funciona antes de mexer. Anotar tempo e tamanho.
-- [ ] 1.2 **Espelho dos pacotes do dia** (`tools/espelhar-cutefish.sh`): baixar
+- [x] 1.2 **Espelho dos pacotes do dia** (`tools/espelhar-cutefish.sh`): baixar
       os `.deb` do nightly nas versões da ISO dele e guardar numa Release do
       GitHub (`cutefish-AAAAMMDD`). Se o nightly quebrar amanhã, a construção
       usa o espelho. Os `.deb` não entram no git.
-- [ ] 1.3 **Receita com o nosso nome:** `iso/build.sh` com `username=solos
+- [x] 1.3 **Receita com o nosso nome:** `iso/build.sh` com `username=solos
       hostname=solos`, volume `solOS`, ISO `solos-AAAAMMDD-amd64.iso`,
       `--iso-application/--iso-publisher solOS`.
-- [ ] 1.4 **Esqueleto do `solos-marca`** com `pacotes/construir.sh` (monta o
+- [x] 1.4 **Esqueleto do `solos-marca`** com `pacotes/construir.sh` (monta o
       `.deb` e copia para `iso/config/packages.chroot/`), postinst/prerm com
       `dpkg-divert --rename --add/--remove` para cada arquivo trocado.
 - [ ] 1.5 **Nome no Sobre:** os-release com `NAME="solOS"`,
@@ -189,4 +189,17 @@ Riscos conhecidos:
 Atualize esta seção ao fim de cada sessão: o que foi feito, o que falta e
 qualquer decisão nova do Eduardo.
 
-- **02/12/2026:** Fase 0 concluída. Próximo passo: 1.1.
+- **02/12/2026:** Fase 0 concluída.
+- **02/12/2026, tarde:** 1.1 a 1.4 feitos. A receita oficial constrói na VM em
+  8 min (ISO de 1,6 GB). O Cutefish desenha normalmente no QEMU sem tela
+  (`virtio-vga` simples basta; foto em `docs/prints/00-cutefish-original.png`).
+  Espelho do nightly na Release `cutefish-20261202` (26 pacotes, 64 MB).
+  `solos-marca` pronto: os-release, papel de parede, logos (o sol vermelho no
+  lugar do peixe; "solOS." no boot), destaque vermelho pelo skel, e o script
+  `renomear-textos` que troca o nome em pt_BR (no feminino: "a solOS",
+  "à solOS", "instalada") e cria o catálogo `en`. Testes de boot:
+  `tools/testar-iso.sh`.
+- **Decisões tomadas sem ele (corrigir vendo):** onde o Cutefish mostra o
+  peixe entra o ponto vermelho da solOS; o vermelho do Cutefish (`#FF5C6D`)
+  fica como destaque até a Fase 2 trocar pelo `#E3362E`; a página Sobre ainda
+  mostra "Cutefish" em azul embaixo do logo (fixo no código, Fase 2.3).
